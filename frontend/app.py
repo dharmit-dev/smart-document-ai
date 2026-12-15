@@ -14,109 +14,128 @@ st.set_page_config(
     layout="wide",
 )
 
-st.markdown(
-    """
-    <style>
-    :root {
-        --slate-950: #0f172a;
-        --slate-900: #111827;
-        --slate-700: #334155;
-        --indigo-600: #4f46e5;
-        --indigo-500: #6366f1;
-        --slate-100: #f1f5f9;
-    }
-    [data-testid="stHeader"] { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(12px); }
-    [data-testid="stAppViewContainer"] > .main { padding-top: 5.25rem; }
-    [data-testid="stSidebar"] { border-right: 1px solid rgba(148, 163, 184, 0.16); }
-    [data-testid="stChatMessage"],
-    .starter-card,
-    .evidence-card,
-    .source-block,
-    .document-card {
-        animation: fadeInUp 0.25s ease-out both;
-    }
-    [data-testid="stChatMessage"] {
-        border-radius: 16px;
-        margin-bottom: 0.5rem;
-    }
-    [data-testid="stButton"] button,
-    .starter-card {
-        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-    [data-testid="stButton"] button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 24px rgba(79, 70, 229, 0.16);
-    }
-    .document-card {
-        border: 1px solid rgba(148, 163, 184, 0.18);
-        border-radius: 14px;
-        padding: 0.75rem;
-        margin-bottom: 0.55rem;
-        background: rgba(30, 41, 59, 0.42);
-        transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .document-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
-    }
-    .file-badge, .page-pill, .citation-badge {
-        display: inline-block;
-        border-radius: 999px;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-    }
-    .file-badge {
-        font-size: 0.68rem;
-        padding: 0.18rem 0.48rem;
-        color: #e0e7ff;
-        background: rgba(79, 70, 229, 0.28);
-        border: 1px solid rgba(129, 140, 248, 0.32);
-    }
-    .page-pill {
-        font-size: 0.75rem;
-        padding: 0.25rem 0.55rem;
-        color: #c7d2fe;
-        background: rgba(79, 70, 229, 0.18);
-    }
-    .citation-badge {
-        font-size: 0.78rem;
-        padding: 0.12rem 0.42rem;
-        margin: 0 0.12rem;
-        color: #c7d2fe;
-        background: rgba(79, 70, 229, 0.16);
-        border: 1px solid rgba(129, 140, 248, 0.24);
-        white-space: nowrap;
-    }
-    .evidence-card {
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        border-radius: 14px;
-        padding: 0.8rem;
-        margin: 0.65rem 0;
-        background: rgba(30, 41, 59, 0.34);
-    }
-    .evidence-meta {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 0.5rem;
-    }
-    .welcome-hero {
-        padding: 1.35rem 0 1.1rem;
-        animation: fadeInUp 0.25s ease-out both;
-    }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
-    * { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.28) transparent; }
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(8px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+LIGHT_THEME = {
+    "canvas": "#F8FAFC",
+    "sidebar": "#FFFFFF",
+    "card": "#FFFFFF",
+    "card_alt": "#FFFFFF",
+    "text": "#0F172A",
+    "muted": "#475569",
+    "border": "#E2E8F0",
+    "accent": "#4F46E5",
+    "cyan": "#4F46E5",
+    "accent_strong": "#4F46E5",
+    "accent_tint": "#EEF2FF",
+    "input": "#FFFFFF",
+    "hover": "#F1F5F9",
+    "header": "rgba(248,250,252,0.88)",
+    "code": "#F1F5F9",
+    "aura": "radial-gradient(ellipse 80% 40% at 50% -10%, rgba(79,70,229,0.08), transparent)",
+}
+palette = LIGHT_THEME
+
+css = """
+<style>
+:root {
+    --canvas: {canvas}; --sidebar: {sidebar}; --card: {card};
+    --card-alt: {card_alt}; --text: {text}; --muted: {muted};
+    --border: {border}; --accent: {accent}; --accent-strong: {accent_strong};
+    --accent-tint: {accent_tint}; --input: {input}; --hover: {hover};
+    --header: {header}; --code: {code}; --aura: {aura}; --cyan: {cyan};
+}
+html, body, [data-testid="stAppViewContainer"], [data-testid="stAppViewContainer"] > .main {
+    background: var(--aura), var(--canvas) !important; color: var(--text) !important;
+    font-family: "Inter", "Plus Jakarta Sans", -apple-system, sans-serif;
+}
+[data-testid="stToolbar"] { visibility: hidden; }
+#MainMenu { visibility: hidden; }
+footer { visibility: hidden; }
+[data-testid="stHeader"] { background: transparent !important; border-bottom: none; }
+[data-testid="stSidebar"] { background: var(--sidebar) !important; border-right: 1px solid var(--border); backdrop-filter: blur(18px); }
+[data-testid="stSidebar"] * { color: var(--text); }
+[data-testid="stAppViewContainer"] > .main { padding-top: 4.5rem; }
+[data-testid="stMainBlockContainer"], .block-container { max-width: 860px; margin: 0 auto; padding-top: 1.25rem; padding-bottom: 4rem; }
+[data-testid="stAppViewContainer"] > .main .block-container { padding-bottom: 130px; }
+[data-testid="stSidebar"] [data-testid="stMainBlockContainer"], [data-testid="stSidebar"] .block-container { max-width: none; }
+h1,h2,h3,h4,p,span,label,small { color: var(--text); }
+[data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"] p { color: var(--muted); }
+[data-testid="stChatInput"] { border: 1px solid var(--border) !important; border-radius: 18px !important; background: var(--input) !important; box-shadow: 0 10px 40px rgba(15,23,42,0.08); }
+[data-testid="stChatInput"] textarea { color: var(--text) !important; caret-color: var(--accent); }
+[data-testid="stChatInput"] textarea::placeholder { color: var(--muted) !important; opacity: 1; }
+[data-testid="stFileUploader"] section button {
+    background: var(--accent-strong) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--accent) !important;
+    font-weight: 700;
+}
+[data-testid="stChatMessage"], .stExpander, [data-testid="stMetric"], [data-testid="stFileUploader"] { background: var(--card) !important; border: 1px solid var(--border) !important; border-radius: 14px; color: var(--text) !important; }
+[data-testid="stChatMessage"] { margin-bottom: 0.75rem; }
+[data-testid="stChatMessage"] p, [data-testid="stChatMessage"] div, [data-testid="stChatMessage"] span { color: var(--text); }
+.stTabs [data-baseweb="tab-list"] { gap: 0.35rem; border-bottom: 1px solid var(--border); }
+.stTabs [data-baseweb="tab"] { color: var(--muted); }
+.stTabs [aria-selected="true"] { color: var(--accent) !important; border-bottom-color: var(--accent) !important; }
+[data-baseweb="select"] > div, [data-baseweb="base-input"], [data-testid="stTextInput"] input, [data-testid="stTextArea"] textarea { background: var(--input) !important; color: var(--text) !important; border-color: var(--border) !important; }
+[data-testid="stButton"] button, [data-testid="stDownloadButton"] button { background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--border) !important; border-radius: 10px; transition: all 0.2s cubic-bezier(0.16,1,0.3,1); }
+[data-testid="stButton"] button:hover, [data-testid="stDownloadButton"] button:hover { transform: translateY(-2px); border-color: var(--accent) !important; box-shadow: 0 10px 24px var(--accent-tint); }
+[data-testid="stFileUploader"] section { background: var(--card-alt) !important; border: 1px dashed var(--border) !important; }
+pre, code, [data-testid="stCodeBlock"] { background: var(--code) !important; color: var(--text) !important; border: 1px solid var(--border); border-radius: 10px; }
+code { font-family: "JetBrains Mono", "Fira Code", monospace; }
+[data-testid="stChatMessage"], .evidence-card, .document-card { animation: fadeInUp 0.25s ease-out both; }
+.document-card { border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; margin-bottom: 0.55rem; background: var(--card); box-shadow: 0 4px 16px rgba(15,23,42,0.04); transition: all 0.2s cubic-bezier(0.16,1,0.3,1); }
+.document-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(15,23,42,0.08); border-color: var(--accent); }
+.starter-card { min-height: 112px; border: 1px solid var(--border); border-radius: 14px; padding: 1rem; background: var(--card); transition: all 0.2s cubic-bezier(0.16,1,0.3,1); }
+.starter-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px var(--accent-tint); border-color: var(--accent); }
+.welcome-hero ~ [data-testid="stHorizontalBlock"] [data-testid="stButton"] button {
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+    align-items: flex-start;
+    white-space: normal;
+    line-height: 1.35;
+    transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
+}
+.welcome-hero ~ [data-testid="stHorizontalBlock"] [data-testid="stButton"] button:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent) !important;
+    box-shadow: 0 12px 28px var(--accent-tint);
+}
+.workspace-header { border: none; padding: 0.25rem 0 1.15rem; margin: 0 0 1.15rem; background: transparent; }
+.workspace-header h1 { margin: 0; font-size: 2.15rem; font-weight: 800; letter-spacing: -0.045em; background: linear-gradient(100deg, var(--text) 10%, var(--accent) 58%, var(--cyan)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.workspace-header p { margin: 0.25rem 0 0; color: var(--muted); }
+.micro-label { font-size: 0.68rem; letter-spacing: 0.14em; font-weight: 800; color: var(--muted) !important; margin: 0.75rem 0 0.45rem; }
+.status-pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #22C55E;
+    box-shadow: 0 0 0 0 rgba(34,197,94,0.55);
+    animation: statusPulse 1.8s ease-out infinite;
+}
+.status-pill { display: inline-flex; align-items: center; gap: 0.38rem; border-radius: 999px; border: 1px solid var(--border); background: var(--accent-tint); color: var(--accent); padding: 0.28rem 0.62rem; font-size: 0.78rem; font-weight: 700; font-family: "JetBrains Mono", "Fira Code", monospace; }
+.file-badge,.page-pill,.citation-badge { display: inline-block; border-radius: 999px; font-weight: 700; letter-spacing: 0.02em; }
+.file-badge { font-size: 0.68rem; padding: 0.18rem 0.48rem; color: var(--accent); background: var(--accent-tint); border: 1px solid var(--border); }
+.page-pill { font-size: 0.75rem; padding: 0.25rem 0.55rem; color: var(--accent); background: var(--accent-tint); font-family: "JetBrains Mono","Fira Code",monospace; }
+.citation-badge { font-size: 0.78rem; padding: 0.12rem 0.42rem; margin: 0 0.12rem; color: var(--accent); background: var(--accent-tint); border: 1px solid var(--border); white-space: nowrap; }
+.evidence-card { border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem; margin: 0.65rem 0; background: var(--card-alt); }
+.evidence-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.welcome-hero { text-align: center; padding: 1.35rem 0 1.1rem; animation: fadeInUp 0.25s ease-out both; }
+[data-testid="stMetric"] { padding: 0.75rem; border-radius: 12px; }
+[data-testid="stMetricLabel"], [data-testid="stMetricValue"] { color: var(--text) !important; }
+[data-testid="stMetricValue"] { font-family: "JetBrains Mono","Fira Code",monospace; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.28); border-radius: 999px; }
+* { scrollbar-width: thin; scrollbar-color: rgba(100,116,139,0.28) transparent; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes statusPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); } 70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+</style>
+"""
+for key, value in palette.items():
+    css = css.replace("{" + key + "}", value)
+st.markdown(css, unsafe_allow_html=True)
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -212,10 +231,7 @@ documents_online, indexed_docs, document_details = get_documents_data()
 backend_online = backend_online or documents_online
 
 with st.sidebar:
-    st.markdown(
-        "🟢 **Backend Online**" if backend_online else "🔴 **Backend Offline**"
-    )
-    st.header("1. Document Management")
+    st.markdown('<div class="micro-label">KNOWLEDGE BASE</div>', unsafe_allow_html=True)
     uploaded_files = st.file_uploader(
         "Upload documents",
         type=["pdf", "docx", "txt", "md"],
@@ -270,7 +286,7 @@ with st.sidebar:
                     )
 
     st.divider()
-    st.subheader("Indexed Documents")
+    st.markdown('<div class="micro-label">INDEXED SOURCES</div>', unsafe_allow_html=True)
 
     details_by_name = {
         item["filename"]: item
@@ -288,12 +304,13 @@ with st.sidebar:
         total_chunks = detail.get("total_chunks", "—")
         card_col, delete_col = st.columns([5, 1])
         with card_col:
+            display_name = doc if len(doc) <= 38 else doc[:35] + "..."
             st.markdown(
                 f"""
                 <div class="document-card">
                     <span class="file-badge">{extension}</span>
                     <div style="margin-top:0.35rem; overflow-wrap:anywhere;">
-                        <strong>{escape(doc)}</strong>
+                        <strong title="{escape(doc)}">{escape(display_name)}</strong>
                     </div>
                     <div style="font-size:0.78rem; opacity:0.75; margin-top:0.15rem;">
                         {total_pages} Pages • {total_chunks} Chunks
@@ -327,7 +344,7 @@ with st.sidebar:
         )
 
     st.divider()
-    st.header("2. Retrieval Settings")
+    st.markdown('<div class="micro-label">RETRIEVAL ENGINE</div>', unsafe_allow_html=True)
     top_k = st.slider("Top-K Chunks to Retrieve", 1, 10, 4)
     selected_doc = st.selectbox("Filter by Document", ["All Documents"] + indexed_docs)
     source_filter = None if selected_doc == "All Documents" else selected_doc
@@ -337,6 +354,28 @@ with st.sidebar:
         st.session_state.pending_prompt = None
         st.rerun()
 
+
+workspace_status = "Hybrid RAG Active" if backend_online else "Offline"
+total_chunks = sum(
+    int(detail.get("total_chunks", 0))
+    for detail in document_details
+    if str(detail.get("total_chunks", "")).isdigit()
+)
+st.markdown(
+    f"""
+    <div class="workspace-header">
+        <h1>Smart Document AI</h1>
+        <p>Grounded answers across your knowledge base</p>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.7rem;">
+            <span class="status-pill">{workspace_status}</span>
+            <span class="status-pill">{len(indexed_docs)} {'Doc' if len(indexed_docs) == 1 else 'Docs'}</span>
+            <span class="status-pill">{total_chunks} Chunks</span>
+            <span class="status-pill">RRF Search</span>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 tab_chat, tab_debug = st.tabs(
     ["💬 Grounded Q&A Assistant", "🔬 Retrieval Debugger (/retrieve)"]
@@ -400,10 +439,7 @@ def process_prompt(prompt):
                     "sources": sources,
                 }
             )
-            render_answer(answer)
-            if sources:
-                with st.expander("🔍 Inspect Retrieved Chunks & Citations"):
-                    render_evidence(sources)
+        st.rerun()
 
 
 with tab_chat:
@@ -418,18 +454,20 @@ with tab_chat:
             unsafe_allow_html=True,
         )
         starter_prompts = [
-            "Summarize the main objective and system architecture",
-            "List all technologies, frameworks, and tools used",
-            "Is document me total kitne pages aur main sections hain?",
-            "What major challenges were faced and how were they resolved?",
+            "📐 Architecture\nSummarize the main objective and system architecture",
+            "🛠️ Tech Stack\nList all technologies, frameworks, and tools used",
+            "⚡ Challenges\nWhat major challenges were faced and how were they resolved?",
         ]
-        for row in range(2):
-            columns = st.columns(2)
-            for column, prompt_text in zip(columns, starter_prompts[row * 2 : row * 2 + 2]):
-                with column:
-                    if st.button(prompt_text, key=f"starter_{row}_{prompt_text}", use_container_width=True):
-                        st.session_state.pending_prompt = prompt_text
-                        st.rerun()
+        columns = st.columns(3)
+        for column, prompt_text in zip(columns, starter_prompts):
+            with column:
+                if st.button(
+                    prompt_text,
+                    key=f"starter_{prompt_text}",
+                    use_container_width=True,
+                ):
+                    st.session_state.pending_prompt = prompt_text
+                    st.rerun()
 
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
@@ -438,16 +476,8 @@ with tab_chat:
             else:
                 st.markdown(message["content"])
             if message.get("sources"):
-                with st.expander("🔍 Inspect Retrieved Chunks & Citations"):
+                with st.expander("🔍 Sources & Retrieved Evidence"):
                     render_evidence(message["sources"])
-
-    if st.session_state.pending_prompt:
-        pending_prompt = st.session_state.pending_prompt
-        st.session_state.pending_prompt = None
-        process_prompt(pending_prompt)
-    elif prompt := st.chat_input("Ask anything about your documents..."):
-        process_prompt(prompt)
-
 
 with tab_debug:
     st.markdown(
@@ -506,3 +536,10 @@ with tab_debug:
                 st.error(response.json().get("detail", "Retrieval failed."))
         except requests.RequestException:
             st.error("Backend offline. Please start FastAPI first.")
+
+if st.session_state.pending_prompt:
+    pending_prompt = st.session_state.pending_prompt
+    st.session_state.pending_prompt = None
+    process_prompt(pending_prompt)
+elif prompt := st.chat_input("Ask anything about your documents..."):
+    process_prompt(prompt)

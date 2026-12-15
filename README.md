@@ -1,119 +1,153 @@
-# Smart Document AI
+# 📄 Smart Document AI — Hybrid RAG from Scratch
 
-A portfolio-ready Retrieval-Augmented Generation (RAG) assistant that combines semantic and keyword retrieval to answer questions grounded in user documents. Built with FastAPI, Streamlit, ChromaDB, Google Gemini, and a NotebookLM-inspired SaaS interface.
+A production-grade, decoupled **Retrieval-Augmented Generation (RAG)** system built from scratch—without heavy black-box orchestration wrappers. Smart Document AI ingests multi-format documents, indexes them into a persistent hybrid search engine (**Semantic Vector + BM25 Keyword via Reciprocal Rank Fusion**), rewrites conversational and multilingual/Hinglish follow-ups, and generates strictly grounded answers with inline page-level citations.
 
-## Highlights
+---
 
-- **Multi-format ingestion:** PDF via PyMuPDF, DOCX via `python-docx`, plus plain `.txt` and `.md`.
-- **Page-aware chunking:** overlapping chunks retain source filename, page number, chunk index, `total_pages`, and `total_chunks` metadata.
-- **Document-level awareness:** structural questions can identify uploaded files, page counts, and document chunk counts.
-- **Hybrid retrieval:** `gemini-embedding-001` cosine vector search is fused with `rank-bm25` keyword scoring using Reciprocal Rank Fusion (RRF), improving exact acronyms, library names, certificate titles, and error-code recall.
-- **Conversational multilingual search:** `gemini-3.5-flash-lite` rewrites ambiguous follow-ups and normalizes Hinglish/Hindi questions into clean English keyword search queries.
-- **Grounded generation:** answers use only retrieved context and include inline `[Filename, Page X]` citation pills. Missing context produces the exact refusal: “I could not find the answer to that question in the uploaded documents.”
-- **NotebookLM-style interface:** document library cards, live backend status, starter prompts, evidence cards, chat export, and a standalone Retrieval Debugger.
+## ✨ Key Features
 
-## Architecture
+* **Multi-Format Document Ingestion (`.pdf`, `.docx`, `.txt`, `.md`)**
+  * Page-aware PDF parsing via **PyMuPDF (`pymupdf`)** and structured paragraph/table extraction for Word documents via **`python-docx`**.
+  * Overlapping recursive text chunking enriched with document-level and page-level metadata (`source`, `page`, `total_pages`, `total_chunks`).
+* **Hybrid Retrieval Engine (Vector + BM25 + RRF)**
+  * **Dense Semantic Search:** High-dimensional embeddings via Google **`gemini-embedding-001`** stored locally in **ChromaDB** (`./data/chroma_db`).
+  * **Sparse Lexical Search:** Exact keyword matching via **`rank-bm25`** to capture technical acronyms, identifiers, and domain terms.
+  * **Reciprocal Rank Fusion (RRF):** Merges dense and sparse rankings ($\text{RRF}(d) = \sum \frac{1}{60 + \text{rank}_i(d)}$) with metadata filtering by specific document or across the entire knowledge base.
+* **Conversational & Hinglish Query Rewriting**
+  * Resolves pronoun references (`"Explain its architecture"`, `"How was that fixed?"`) and translates/normalizes **Hinglish** queries into standalone English retrieval queries using **`gemini-3.5-flash-lite`** while replying naturally in the user's preferred language.
+* **Strictly Grounded Generation & Inline Citations**
+  * Enforces inline `[Filename, Page X]` citation badges for every factual claim and explicitly refuses out-of-scope questions to prevent hallucinations.
+* **Modern Light-Mode RAG Workspace & Standalone Retrieval Debugger**
+  * Clean, Light Mode **Streamlit** SaaS workspace with live telemetry pills, starter prompt cards, expandable evidence cards with RRF relevance bars, and one-click `.md` chat transcript export.
+  * Dedicated **Retrieval Debugger (`/retrieve`)** tab to inspect raw RRF scores, retrieved passages, and search latency in milliseconds without invoking the LLM.
 
-Retrieval and generation remain decoupled:
+---
 
-- `backend/ingestion.py` extracts and chunks documents.
-- `backend/vector_store.py` embeds chunks and persists them in ChromaDB.
-- `backend/retriever.py` combines vector search and BM25 ranking through RRF.
-- `backend/main.py` exposes the API and handles conversational query rewriting.
-- `backend/generator.py` performs grounded Gemini synthesis with inline citations.
-- `frontend/app.py` provides the cached, animated Streamlit SaaS interface.
+## 🏗️ System Architecture
+
+```text
+┌──────────────────────────────────────────────────────────────────────────┐
+│                     Streamlit Frontend (frontend/app.py)                 │
+│   • Knowledge Base Manager (.pdf / .docx / .txt / .md) & Top-K Controls  │
+│   • Grounded Q&A Assistant (Inline Citations + Expandable Evidence)      │
+│   • Standalone Retrieval Debugger (/retrieve) & Markdown Chat Export     │
+└────────────────────────────────────┬─────────────────────────────────────┘
+                                     │ REST API (JSON / Multipart)
+                                     ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│                       FastAPI Backend (backend/main.py)                  │
+│   POST /upload   │   GET /documents   │   POST /retrieve   │   POST /ask │
+└────────┬────────────────────┬───────────────────┬──────────────────┬─────┘
+         │                    │                   │                  │
+         ▼                    ▼                   ▼                  ▼
+┌─────────────────┐  ┌─────────────────┐  ┌────────────────┐  ┌────────────┐
+│  ingestion.py   │  │ vector_store.py │  │  retriever.py  │  │generator.py│
+│ PyMuPDF + Docx  │─▶│    ChromaDB     │─▶│ Vector + BM25  │─▶│  Gemini    │
+│ Page Chunking   │  │ gemini-embed-001│  │  RRF Fusion    │  │3.5-flash-lt│
+└─────────────────┘  └─────────────────┘  └────────────────┘  └────────────┘
+```
+
+---
+
+## 📂 Project Structure
 
 ```text
 smart-document-ai/
 ├── .streamlit/
-│   └── config.toml          # Slate/indigo Streamlit theme
+│   └── config.toml             # Light Mode UI theme configuration
 ├── backend/
-│   ├── config.py            # Environment and model settings
-│   ├── ingestion.py         # PDF/DOCX/TXT/MD extraction and chunking
-│   ├── vector_store.py      # Gemini embeddings and ChromaDB storage
-│   ├── retriever.py         # Hybrid vector + BM25 RRF retrieval
-│   ├── generator.py         # Grounded multilingual answer synthesis
-│   └── main.py              # FastAPI routes and query rewriting
-├── data/
-│   ├── .gitkeep
-│   └── chroma_db/           # Existing local ChromaDB persistence
+│   ├── __init__.py
+│   ├── config.py               # Environment & model configuration
+│   ├── ingestion.py            # Multi-format parser (.pdf, .docx, .txt, .md) & chunker
+│   ├── vector_store.py         # Persistent ChromaDB wrapper & Gemini embeddings
+│   ├── retriever.py            # Hybrid Vector + BM25 search with Reciprocal Rank Fusion
+│   ├── generator.py            # Query rewriting & citation-grounded Gemini generation
+│   └── main.py                 # FastAPI server & REST endpoints
 ├── frontend/
-│   └── app.py               # Streamlit chat, evidence cards, and debugger
-├── sample_docs/
-│   ├── acme_remote_work_policy.pdf
-│   ├── project_apollo_architecture.pdf
-│   └── generate_samples.py
-├── .env.example
+│   └── app.py                  # Streamlit RAG workspace & Retrieval Debugger UI
+├── data/
+│   └── .gitkeep                # Local ChromaDB persistence directory (git-ignored)
+├── sample_docs/                # Sample documents for quick testing
+├── .env.example                # Environment variable template
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## API Endpoints
+---
 
-| Endpoint | Method | Purpose |
-|---|---|---|
-| `/health` | `GET` | Report backend health |
-| `/upload` | `POST` | Upload PDF, DOCX, TXT, or MD documents |
-| `/documents` | `GET` | List indexed filenames and document summaries |
-| `/documents/{filename}` | `DELETE` | Remove one indexed document |
-| `/retrieve` | `POST` | Run standalone hybrid retrieval debugging |
-| `/ask` | `POST` | Rewrite, retrieve, and generate a cited answer |
+## 🚀 Quickstart (Local Setup)
 
-## Local Setup (3 Steps)
-
-### 1. Create the environment and install dependencies
+### 1. Clone & Create a Virtual Environment
 
 ```bash
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# macOS/Linux
-source venv/bin/activate
+git clone https://github.com/dharmit-dev/smart-document-ai.git
+cd smart-document-ai
 
-pip install -r requirements.txt
+python -m venv venv
+# Windows (PowerShell):
+.\venv\Scripts\Activate.ps1
+# macOS / Linux:
+source venv/bin/activate
 ```
 
-### 2. Configure Gemini
-
-Copy the example environment file:
+### 2. Install Dependencies & Configure API Key
 
 ```bash
+pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Add a valid key in `.env`:
+Open `.env` and add your Google Gemini API key:
 
 ```env
-GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_API_KEY=your_google_gemini_api_key_here
 EMBEDDING_MODEL=gemini-embedding-001
 GENERATION_MODEL=gemini-3.5-flash-lite
+CHROMA_PERSIST_DIR=./data/chroma_db
 ```
 
-The existing `./data/chroma_db` collection can be reused; setup does not require re-indexing or deleting it.
+### 3. Run the Backend & Frontend
 
-### 3. Start the application
+Open **two terminals** with the virtual environment activated:
 
-Terminal 1:
+**Terminal 1 — Start FastAPI Backend (`http://127.0.0.1:8000`):**
 
 ```bash
 uvicorn backend.main:app --reload --port 8000
 ```
 
-Terminal 2:
+**Terminal 2 — Start Streamlit Workspace (`http://localhost:8501`):**
 
 ```bash
 streamlit run frontend/app.py
 ```
 
-Open `http://localhost:8501`.
+---
 
-## Example Queries
+## 🔌 API Reference
 
-- “Summarize the main objective and system architecture”
-- “List all technologies, frameworks, and tools used”
-- “Is document me total kitne pages aur main sections hain?”
-- “What major challenges were faced and how were they resolved?”
-- “What chunk size and embedding model does Project Apollo use?”
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Returns backend status, active models, and total indexed chunks. |
+| `POST` | `/upload` | Ingests `.pdf`, `.docx`, `.txt`, or `.md` files, chunks text with page metadata, and indexes into ChromaDB. |
+| `GET` | `/documents` | Lists all indexed documents with `total_pages` and `total_chunks` telemetry. |
+| `DELETE` | `/documents/{filename}` | Deletes all vector chunks associated with a specific document. |
+| `POST` | `/retrieve` | Runs pure Hybrid Search (Vector + BM25 RRF) and returns ranked chunks, RRF scores, and latency without LLM generation. |
+| `POST` | `/ask` | Rewrites conversational/Hinglish queries, retrieves Top-K hybrid chunks, and generates a citation-grounded answer. |
 
-Use the **Retrieval Debugger** tab to inspect hybrid RRF ranking, chunk counts, top RRF score, latency, and active document filters without invoking generation.
+---
+
+## 🛠️ Tech Stack
+
+* **Backend & API:** Python, FastAPI, Uvicorn, Pydantic
+* **Embeddings & LLM:** Google GenAI SDK (`gemini-embedding-001`, `gemini-3.5-flash-lite`)
+* **Vector Database & Search:** ChromaDB (Cosine Similarity), `rank-bm25`, Reciprocal Rank Fusion (RRF)
+* **Document Processing:** PyMuPDF (`pymupdf`), `python-docx`
+* **Frontend UI:** Streamlit (Custom Light Mode SaaS Workspace)
+
+---
+
+## 📄 License
+
+This project is open-source and available under the [MIT License](LICENSE).
